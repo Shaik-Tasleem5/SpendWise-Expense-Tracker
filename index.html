@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SpendWise personal expense tracker">
+  <title>SpendWise - Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark">S</span>
+        <span>SpendWise</span>
+      </a>
+
+      <p class="nav-heading">MENU</p>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard">
+          <span>▦</span> Dashboard
+        </a>
+        <a class="nav-link" href="#transactions" data-page="transactions">
+          <span>⇄</span> Transactions
+        </a>
+        <a class="nav-link" href="#budget" data-page="budget">
+          <span>◎</span> Budget
+        </a>
+        <a class="nav-link" href="#analytics" data-page="analytics">
+          <span>▥</span> Analytics
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <p>Take control of your money.</p>
+        <small>SpendWise · Personal Finance</small>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PERSONAL FINANCE</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+
+        <button
+  class="primary-btn"
+  id="openTransactionBtn"
+  type="button"
+  onclick="document.getElementById('transactionDialog').showModal()"
+>
+  ＋ Add Transaction
+</button>
+      </header>
+
+      <!-- DASHBOARD PAGE -->
+      <section class="page-section active-page" id="dashboardPage">
+
+        <div class="welcome-row">
+          <div>
+            <h2>Welcome back!</h2>
+            <p>Here is your financial overview.</p>
+          </div>
+          <div class="date-chip" id="todayLabel"></div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div class="summary-grid">
+
+          <article class="summary-card balance-card">
+            <div class="card-top">
+              <span>Total Balance</span>
+              <span class="card-icon">₹</span>
+            </div>
+            <h2 id="totalBalance">₹0.00</h2>
+            <p>Your available balance</p>
+          </article>
+
+          <article class="summary-card">
+            <div class="card-top">
+              <span>Total Income</span>
+              <span class="card-icon income-icon">↗</span>
+            </div>
+            <h2 class="income-text" id="totalIncome">₹0.00</h2>
+            <p>Money received</p>
+          </article>
+
+          <article class="summary-card">
+            <div class="card-top">
+              <span>Total Expenses</span>
+              <span class="card-icon expense-icon">↘</span>
+            </div>
+            <h2 class="expense-text" id="totalExpenses">₹0.00</h2>
+            <p>Money spent</p>
+          </article>
+
+        </div>
+
+        <!-- RECENT TRANSACTIONS AND BUDGET -->
+        <div class="content-grid">
+
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Recent Transactions</h2>
+                <p>Your latest money activity</p>
+              </div>
+              <a href="#transactions" data-page-link="transactions">View all</a>
+            </div>
+
+            <div id="recentTransactions" class="transaction-list"></div>
+          </section>
+
+          <section class="panel budget-preview">
+            <div class="panel-heading">
+              <div>
+                <h2>Monthly Budget</h2>
+                <p>Your spending limit</p>
+              </div>
+              <a href="#budget" data-page-link="budget">Manage</a>
+            </div>
+
+            <div class="budget-numbers">
+              <strong id="dashboardBudgetSpent">₹0</strong>
+              <span id="dashboardBudgetLimit">of ₹0</span>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill" id="dashboardBudgetBar"></div>
+            </div>
+
+            <p class="muted" id="dashboardBudgetMessage">
+              Set a budget to track your spending.
+            </p>
+          </section>
+
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS PAGE -->
+      <section class="page-section" id="transactionsPage">
+
+        <div class="section-intro">
+          <h2>All Transactions</h2>
+          <p>Search, filter, edit, or remove your transactions.</p>
+        </div>
+
+        <section class="panel">
+
+          <!-- SEARCH AND FILTERS -->
+          <div class="filters">
+
+            <div class="field filter-search">
+              <label for="searchInput">Search transactions</label>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search by name or note..."
+              >
+            </div>
+
+            <div class="field">
+              <label for="typeFilter">Transaction type</label>
+              <select id="typeFilter">
+                <option value="all">All types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="categoryFilter">Category</label>
+              <select id="categoryFilter">
+                <option value="all">All categories</option>
+                <option>Food</option>
+                <option>Shopping</option>
+                <option>Travel</option>
+                <option>Salary</option>
+                <option>Education</option>
+                <option>Bills</option>
+                <option>Health</option>
+                <option>Entertainment</option>
+                <option>Other</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- TRANSACTION TABLE -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th class="amount-heading">Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="transactionTableBody"></tbody>
+            </table>
+          </div>
+
+          <p class="empty-state" id="emptyTransactions">
+            No transactions found. Add your first transaction!
+          </p>
+
+          <div class="table-footer">
+            <span id="transactionCount">0 transactions</span>
+            <button class="secondary-btn" id="exportBtn" type="button">
+              ⇩ Export CSV
+            </button>
+          </div>
+
+        </section>
+      </section>
+
+      <!-- BUDGET PAGE -->
+      <section class="page-section" id="budgetPage">
+
+        <div class="section-intro">
+          <h2>Monthly Budget</h2>
+          <p>Choose a monthly spending limit and keep your expenses on track.</p>
+        </div>
+
+        <section class="panel budget-panel">
+
+          <div class="field budget-input">
+            <label for="budgetInput">Monthly budget amount (₹)</label>
+            <input
+              id="budgetInput"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="Example: 20000"
+            >
+            <button class="primary-btn" id="saveBudgetBtn" type="button">
+              Save Budget
+            </button>
+          </div>
+
+          <div class="budget-summary">
+
+            <div>
+              <span class="muted">Spent this month</span>
+              <h2 id="budgetSpent">₹0.00</h2>
+            </div>
+
+            <div>
+              <span class="muted">Budget limit</span>
+              <h2 id="budgetLimit">Not set</h2>
+            </div>
+
+            <div>
+              <span class="muted">Remaining</span>
+              <h2 id="budgetRemaining">—</h2>
+            </div>
+
+          </div>
+
+          <div class="progress-track large-progress">
+            <div class="progress-fill" id="budgetProgressBar"></div>
+          </div>
+
+          <p id="budgetStatus" class="muted">
+            Enter an amount above to set your monthly budget.
+          </p>
+
+        </section>
+      </section>
+
+      <!-- ANALYTICS PAGE -->
+      <section class="page-section" id="analyticsPage">
+
+        <div class="section-intro">
+          <h2>Analytics</h2>
+          <p>Understand where your money goes this month.</p>
+        </div>
+
+        <div class="analytics-grid">
+
+          <section class="panel">
+            <h2>Expense by Category</h2>
+            <p class="muted">This month's spending breakdown</p>
+            <div id="categoryBreakdown" class="category-breakdown"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Monthly Summary</h2>
+            <p class="muted">This month's totals</p>
+
+            <div class="analytics-total">
+              <span>Income</span>
+              <strong class="income-text" id="analyticsIncome">₹0.00</strong>
+            </div>
+
+            <div class="analytics-total">
+              <span>Expenses</span>
+              <strong class="expense-text" id="analyticsExpenses">₹0.00</strong>
+            </div>
+
+            <div class="analytics-total">
+              <span>Net savings</span>
+              <strong id="analyticsSavings">₹0.00</strong>
+            </div>
+          </section>
+
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        SpendWise · Track better. Save smarter.
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ADD / EDIT TRANSACTION DIALOG -->
+  <dialog id="transactionDialog">
+
+    <form id="transactionForm">
+
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">YOUR MONEY</p>
+          <h2 id="dialogTitle">Add Transaction</h2>
+        </div>
+
+        <button
+          type="button"
+          class="icon-button"
+          id="closeDialogBtn"
+          aria-label="Close dialog"
+        >×</button>
+      </div>
+
+      <div class="field">
+        <label for="transactionName">Transaction name</label>
+        <input
+          id="transactionName"
+          type="text"
+          maxlength="60"
+          placeholder="Example: Groceries"
+          required
+        >
+      </div>
+
+      <div class="form-row">
+
+        <div class="field">
+          <label for="transactionAmount">Amount (₹)</label>
+          <input
+            id="transactionAmount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="1000"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="transactionType">Type</label>
+          <select id="transactionType" required>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-row">
+
+        <div class="field">
+          <label for="transactionCategory">Category</label>
+          <select id="transactionCategory" required>
+            <option>Food</option>
+            <option>Shopping</option>
+            <option>Travel</option>
+            <option>Salary</option>
+            <option>Education</option>
+            <option>Bills</option>
+            <option>Health</option>
+            <option>Entertainment</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="transactionDate">Date</label>
+          <input id="transactionDate" type="date" required>
+        </div>
+
+      </div>
+
+      <div class="field">
+        <label for="transactionNote">Note (optional)</label>
+        <input
+          id="transactionNote"
+          type="text"
+          maxlength="120"
+          placeholder="Add a short note"
+        >
+      </div>
+
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="secondary-btn"
+          id="cancelDialogBtn"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+          id="saveTransactionBtn"
+        >
+          Save Transaction
+        </button>
+      </div>
+
+    </form>
+  </dialog>
+
+  <!-- NOTIFICATION -->
+<output class="toast" id="toast" aria-live="polite"></output>
+
+</body>
+</html>
